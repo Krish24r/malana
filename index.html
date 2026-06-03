@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0a0f1e" />
+<meta name="color-scheme" content="dark" />
+<title>Malana.ai — Domain-Specific AI Agents for Real Estate</title>
+<meta name="description" content="Malana.ai builds domain-specific AI agents in partnership with subject-matter experts. Our first domain is real estate — ownership and leasing — narrowly focused on California. Governed, expert-grounded agents built on Salesforce Agentforce and AWS Bedrock AgentCore." />
+<style>
+  :root{
+    --bg:#0a0f1e;
+    --bg-2:#0c1326;
+    --panel:#0e1730;
+    --panel-2:#111c3a;
+    --line:rgba(120,150,220,.14);
+    --line-strong:rgba(120,150,220,.28);
+    --ink:#e8eefc;
+    --ink-soft:#aab6d6;
+    --ink-mute:#828fb2;
+    --accent:#3f7dff;
+    --accent-2:#e7c873;
+    --gold:#e7c873;
+    --gold-deep:#c9a23f;
+    --gold-bright:#f4dd97;
+    --accent-warm:#c9a23f;
+    --radius:14px;
+    --mono:"SFMono-Regular",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{animation:none!important;transition:none!important}
+  }
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+  img{max-width:100%;display:block}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+  .skip{
+    position:absolute;left:-9999px;top:auto;background:var(--accent);color:#fff;
+    padding:10px 16px;border-radius:8px;z-index:1000;
+  }
+  .skip:focus{left:16px;top:16px}
+  .mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-mute)}
+  .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent-2);margin:0 0 14px}
+
+  /* Header */
+  header.site{
+    position:sticky;top:0;z-index:50;
+    background:rgba(10,15,30,.82);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:80px}
+  .brand{display:flex;align-items:center;gap:13px;font-weight:800;letter-spacing:.05em;font-size:1.15rem;color:var(--ink);background:none;border:none;padding:0;cursor:pointer;font-family:var(--sans)}
+  .brand .mark{
+    width:48px;height:48px;display:grid;place-items:center;flex:0 0 auto;
+    filter:drop-shadow(0 0 10px rgba(231,200,115,.55)) drop-shadow(0 0 22px rgba(231,200,115,.28));
+  }
+  .brand .mark svg{width:48px;height:48px;display:block}
+  .brand:hover .mark{filter:drop-shadow(0 0 14px rgba(244,221,151,.8)) drop-shadow(0 0 30px rgba(231,200,115,.45))}
+  .brand small{font-family:var(--mono);font-weight:600;font-size:.66rem;letter-spacing:.2em;color:var(--gold);display:block;margin-top:2px}
+  .logo-shine{transform-box:fill-box;animation:logoShine 4.5s ease-in-out 1s infinite}
+  @keyframes logoShine{
+    0%{transform:translateX(0) skewX(-18deg)}
+    18%,100%{transform:translateX(90px) skewX(-18deg)}
+  }
+  nav.links{display:flex;gap:30px;align-items:center}
+  nav.links a{color:var(--ink-soft);font-size:.9rem;font-weight:500}
+  nav.links a:hover{color:var(--ink);text-decoration:none}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem;
+    padding:10px 18px;border-radius:10px;border:1px solid var(--line-strong);
+    background:var(--panel-2);color:var(--ink);cursor:pointer;
+  }
+  .btn:hover{border-color:var(--accent);text-decoration:none}
+  .btn-primary{background:linear-gradient(135deg,#356fe6,#2557bd);border:none;color:#fff;position:relative;overflow:hidden}
+  .btn-primary::after{
+    content:"";position:absolute;top:0;left:-130%;width:60%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);
+    transform:skewX(-20deg);transition:left .6s ease;
+  }
+  .btn-primary:hover::after{left:140%}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .menu-toggle{display:none;background:none;border:1px solid var(--line-strong);border-radius:8px;color:var(--ink);padding:8px 10px;cursor:pointer}
+
+  /* Hero */
+  .hero{position:relative;padding:88px 0 64px;overflow:hidden;border-bottom:1px solid var(--line)}
+  .hero::before{
+    content:"";position:absolute;inset:0;z-index:0;
+    background:
+      radial-gradient(700px 360px at 78% 8%,rgba(231,200,115,.10),transparent 60%),
+      radial-gradient(720px 420px at 12% 100%,rgba(63,125,255,.14),transparent 60%);
+  }
+  .hero .wrap{position:relative;z-index:1}
+  .hero::after{
+    content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 22%,rgba(255,247,224,.9),transparent),
+      radial-gradient(1.5px 1.5px at 68% 14%,rgba(244,221,151,.8),transparent),
+      radial-gradient(1px 1px at 38% 60%,rgba(255,255,255,.7),transparent),
+      radial-gradient(2px 2px at 86% 48%,rgba(244,221,151,.85),transparent),
+      radial-gradient(1px 1px at 52% 82%,rgba(255,247,224,.7),transparent),
+      radial-gradient(1.5px 1.5px at 24% 88%,rgba(231,200,115,.8),transparent),
+      radial-gradient(1px 1px at 92% 78%,rgba(255,255,255,.6),transparent),
+      radial-gradient(1.5px 1.5px at 6% 54%,rgba(244,221,151,.7),transparent);
+    animation:sparkle 4.5s ease-in-out infinite alternate;
+  }
+  @keyframes sparkle{0%{opacity:.28}100%{opacity:.6}}
+  .stealth-tag{
+    display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);
+    font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);
+    border:1px solid var(--line-strong);border-radius:999px;padding:7px 15px;margin-bottom:26px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(231,200,115,.18)}
+  h1{font-size:clamp(2.1rem,5.2vw,3.7rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 22px;font-weight:800}
+  h1 .grad{
+    background:linear-gradient(110deg,var(--gold-deep) 0%,var(--gold-bright) 30%,#fff6da 45%,var(--gold-bright) 60%,var(--gold-deep) 100%);
+    background-size:250% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:goldShimmer 6s linear infinite;
+  }
+  @keyframes goldShimmer{0%{background-position:160% 0}100%{background-position:-60% 0}}
+  .lede{font-size:clamp(1.02rem,2vw,1.22rem);color:var(--ink-soft);max-width:760px;margin:0 0 34px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:46px}
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .stat{background:var(--panel);padding:20px 22px}
+  .stat b{display:block;font-size:1.5rem;font-weight:800;letter-spacing:-.01em}
+  .stat span{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-mute)}
+
+  section{padding:78px 0;border-bottom:1px solid var(--line)}
+  .section-head{max-width:780px;margin-bottom:46px}
+  h2{font-size:clamp(1.6rem,3.4vw,2.5rem);line-height:1.12;letter-spacing:-.015em;margin:0 0 16px;font-weight:800}
+  h2 .soft{
+    font-weight:800;
+    background:linear-gradient(110deg,#fff6da,var(--gold-bright) 45%,var(--gold-deep));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 14px rgba(231,200,115,.28));
+  }
+  /* graceful fallback if clip unsupported */
+  @supports not ((-webkit-background-clip:text) or (background-clip:text)){
+    h2 .soft{color:var(--gold);background:none}
+  }
+  .section-head p{color:var(--ink-soft);font-size:1.05rem;margin:0}
+
+  /* Agent grid */
+  .grid{display:grid;gap:18px}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  .grid-2{grid-template-columns:repeat(2,1fr)}
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--bg-2));
+    border:1px solid var(--line);border-radius:var(--radius);padding:26px;position:relative;
+  }
+  .card:hover{border-color:var(--line-strong)}
+  .card .badge{
+    width:42px;height:42px;border-radius:11px;display:grid;place-items:center;margin-bottom:18px;
+    font-family:var(--mono);font-weight:800;font-size:1rem;color:#04122a;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  }
+  .card.live h3 .pill{background:rgba(231,200,115,.12);color:var(--gold-bright);border-color:rgba(231,200,115,.4)}
+  .card.soon .badge{background:linear-gradient(135deg,#3a4a73,#2a3658);color:var(--ink)}
+  .card h3{font-size:1.18rem;margin:0 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--line-strong);color:var(--ink-mute)}
+  .card p{color:var(--ink-soft);font-size:.95rem;margin:8px 0 16px}
+  .card ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:7px}
+  .card ul li{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;color:var(--ink-soft);border:1px solid var(--line);border-radius:7px;padding:5px 9px;background:rgba(255,255,255,.02)}
+
+  /* Architecture */
+  .arch-diagram{
+    border:1px solid var(--line);border-radius:var(--radius);
+    background:
+      radial-gradient(600px 300px at 80% 0%,rgba(231,200,115,.06),transparent 60%),
+      linear-gradient(180deg,var(--panel),var(--bg-2));
+    padding:24px;margin:0 0 26px;overflow-x:auto;
+  }
+  .arch-diagram svg{width:100%;height:auto;min-width:640px;display:block}
+  .arch-layers{display:grid;gap:14px}
+  .layer{
+    display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:start;
+    background:linear-gradient(90deg,var(--panel),var(--bg-2));
+    border:1px solid var(--line);border-radius:var(--radius);padding:26px;
+  }
+  .layer .lname{font-weight:700;font-size:1.05rem}
+  .layer .lname small{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2);margin-top:6px}
+  .layer p{margin:0 0 14px;color:var(--ink-soft);font-size:.96rem}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;color:var(--ink);border:1px solid var(--line-strong);border-radius:8px;padding:6px 11px;background:rgba(63,125,255,.06)}
+
+  /* Foundation grid */
+  .found{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .found .card h3{font-size:1.05rem}
+  .found .card p{font-size:.9rem;margin-bottom:0}
+
+  /* Access / beta */
+  #access{background:linear-gradient(180deg,var(--bg-2),var(--bg))}
+  .access-grid{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:start}
+  .steps{list-style:none;margin:24px 0 0;padding:0;counter-reset:s}
+  .steps li{position:relative;padding:0 0 22px 50px;counter-increment:s;color:var(--ink-soft)}
+  .steps li::before{
+    content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:9px;
+    display:grid;place-items:center;font-family:var(--mono);font-weight:800;font-size:.85rem;color:#04122a;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  }
+  .steps li strong{color:var(--ink);display:block;margin-bottom:2px}
+  .login-card{background:var(--panel);border:1px solid var(--line-strong);border-radius:var(--radius);padding:30px}
+  .login-card h3{margin:0 0 6px;font-size:1.2rem}
+  .login-card .mono{margin-bottom:22px;display:block}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:.82rem;font-weight:600;margin-bottom:7px;color:var(--ink)}
+  .field input{
+    width:100%;background:var(--bg);border:1px solid var(--line-strong);border-radius:10px;
+    color:var(--ink);padding:12px 14px;font-size:.95rem;font-family:var(--sans);
+  }
+  .field input::placeholder{color:var(--ink-mute)}
+  .field input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(63,125,255,.18)}
+  .login-card .btn-primary{width:100%;justify-content:center;margin-top:6px}
+  .helper{font-size:.78rem;color:var(--ink-mute);margin:14px 0 0;text-align:center}
+  .invite-note{
+    margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;
+    background:rgba(231,200,115,.07);font-size:.85rem;color:var(--ink-soft);
+  }
+  .status{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;font-size:.85rem}
+  .status.err{display:block;background:rgba(214,72,72,.1);border:1px solid rgba(214,72,72,.4);color:#ffb3b3}
+  .status.ok{display:block;background:rgba(231,200,115,.1);border:1px solid rgba(231,200,115,.4);color:var(--gold-bright)}
+
+  /* Footer */
+  footer.site{padding:56px 0 40px;background:var(--bg);border-bottom:none}
+  .foot-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:30px;margin-bottom:36px}
+  .foot-links{display:flex;gap:34px;flex-wrap:wrap}
+  .foot-links a, .foot-links button{color:var(--ink-soft);font-size:.9rem}
+  .navbtn{background:none;border:none;padding:0;margin:0;font:inherit;cursor:pointer;color:var(--ink-soft)}
+  nav.links .navbtn{font-size:.9rem;font-weight:500;font-family:var(--sans)}
+  nav.links .navbtn:hover{color:var(--ink)}
+  .foot-links .navbtn{font-family:var(--sans)}
+  .foot-links .navbtn:hover{color:var(--ink);text-decoration:underline}
+  .legal{border-top:1px solid var(--line);padding-top:26px;font-size:.78rem;color:var(--ink-mute);max-width:900px}
+  .legal p{margin:0 0 12px}
+  .a11y-conform{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-bright);border:1px solid rgba(231,200,115,.4);border-radius:999px;padding:8px 16px;margin:0 0 18px}
+  .a11y-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+  .a11y-list li{position:relative;padding-left:26px;color:var(--ink-soft);font-size:.95rem}
+  .a11y-list li::before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:2px;background:linear-gradient(135deg,var(--gold-bright),var(--gold-deep))}
+  .a11y-list li strong{color:var(--ink)}
+  .a11y-contact{margin-top:18px}
+  .a11y-contact a{color:var(--gold-bright)}
+
+  @media (max-width:900px){
+    .grid-3,.found,.access-grid{grid-template-columns:1fr}
+    .grid-2{grid-template-columns:1fr}
+    .stat-row{grid-template-columns:repeat(2,1fr)}
+    .layer{grid-template-columns:1fr;gap:14px}
+    nav.links{display:none}
+    nav.links.open{display:flex;position:absolute;top:80px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg-2);border-bottom:1px solid var(--line);padding:8px 24px 18px}
+    nav.links.open a, nav.links.open .navbtn{padding:12px 0;border-bottom:1px solid var(--line);text-align:left;width:100%}
+    .menu-toggle{display:inline-flex}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="site">
+  <div class="wrap nav">
+    <button type="button" class="brand" data-target="top" aria-label="Malana.ai home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img">
+          <defs>
+            <linearGradient id="mFieldH" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#1b2a58"/><stop offset="1" stop-color="#0b1330"/>
+            </linearGradient>
+            <linearGradient id="mGoldH" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#d9b24e"/><stop offset=".45" stop-color="#f4dd97"/><stop offset="1" stop-color="#fff4d2"/>
+            </linearGradient>
+            <linearGradient id="mShineH" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#ffffff" stop-opacity=".85"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <clipPath id="mClipH"><rect x="1.5" y="1.5" width="45" height="45" rx="11"/></clipPath>
+          </defs>
+          <rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="url(#mFieldH)" stroke="#f4dd97" stroke-opacity=".75" stroke-width="1.4"/>
+          <path d="M11 35 V16 l13 11 13-11 V35 h-5 V25 l-8 7 -8-7 V35 Z" fill="url(#mGoldH)"/>
+          <path d="M24 13 L34 21 H14 Z" fill="url(#mGoldH)"/>
+          <path d="M11 16 l13 11 13-11" fill="none" stroke="#fff7e0" stroke-opacity=".7" stroke-width="1"/>
+          <g clip-path="url(#mClipH)">
+            <rect class="logo-shine" x="-30" y="0" width="18" height="48" fill="url(#mShineH)" transform="skewX(-18)"/>
+          </g>
+        </svg>
+      </span>
+      <span>MALANA<small>DOMAIN AGENTS</small></span>
+    </button>
+    <nav class="links" id="primary-nav" aria-label="Primary">
+      <button type="button" class="navbtn" data-target="approach">Approach</button>
+      <button type="button" class="navbtn" data-target="agents">Real Estate</button>
+      <button type="button" class="navbtn" data-target="architecture">Architecture</button>
+      <button type="button" class="navbtn" data-target="foundation">Foundation</button>
+      <button type="button" class="navbtn" data-target="access">Beta Access</button>
+      <button type="button" class="btn" data-target="login">Customer Log In</button>
+    </nav>
+    <button class="menu-toggle" id="menuBtn" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+<span id="top"></span>
+
+<!-- HERO -->
+<section class="hero" aria-labelledby="hero-h">
+  <div class="wrap">
+    <span class="stealth-tag"><span class="dot" aria-hidden="true"></span>Operating in stealth · Private beta</span>
+    <h1 id="hero-h">We Build <span class="grad">Domain-Specific AI Agents</span> with the People Who Know the Domain</h1>
+    <p class="lede">Malana.ai partners with subject-matter experts to engineer narrow, deeply governed AI agents — systems grounded in how a field actually works, not generic chatbots. Each agent is built on real practitioner knowledge and certified before it goes live. Our first domain is real estate, covering both ownership and leasing, and narrowly focused on California.</p>
+    <div class="hero-cta">
+      <button type="button" class="btn btn-primary" data-target="access">Request Beta Access</button>
+      <button type="button" class="btn" data-target="architecture">View Architecture</button>
+    </div>
+    <div class="stat-row" role="list" aria-label="At a glance">
+      <div class="stat" role="listitem"><b>SME-built</b><span>Expert-Grounded Agents</span></div>
+      <div class="stat" role="listitem"><b>Real Estate</b><span>First Domain</span></div>
+      <div class="stat" role="listitem"><b>CA</b><span>Initial Focus</span></div>
+      <div class="stat" role="listitem"><b>Human-in-loop</b><span>Governance Default</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW WE BUILD / SME -->
+<section id="approach" aria-labelledby="approach-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Our Approach</p>
+      <h2 id="approach-h">Built With <span class="soft">Subject-Matter Experts</span></h2>
+      <p>Malana.ai is a builder of domain-specific agents. We don't bolt a generic assistant onto an industry — we sit with the practitioners who run it. Our agents are shaped by deep relationships with subject-matter experts, encoded into governed workflows, and validated against real cases before launch.</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card">
+        <span class="badge" aria-hidden="true">1</span>
+        <h3>Partner With Experts</h3>
+        <p>We embed with licensed practitioners and specialists in each domain to capture how the work is really done — the judgment, edge cases, and rules that never make it into a manual.</p>
+      </div>
+      <div class="card">
+        <span class="badge" aria-hidden="true">2</span>
+        <h3>Encode &amp; Ground</h3>
+        <p>That expertise becomes retrieval-grounded knowledge and role-scoped workflows, so every agent reasons from a citable source and stays inside its certified competence boundary.</p>
+      </div>
+      <div class="card">
+        <span class="badge" aria-hidden="true">3</span>
+        <h3>Validate, Then Deploy</h3>
+        <p>SMEs review agent behavior against real scenarios, and binding actions route to a licensed human. Each domain — and each jurisdiction within it — is certified before it goes live.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENTS -->
+<section id="agents" aria-labelledby="agents-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">First Domain · Real Estate</p>
+      <h2 id="agents-h">Our First Domain: <span class="soft">Real Estate, Ownership and Leasing</span></h2>
+      <p>We chose real estate as our first domain because it is high-stakes, document-heavy, and governed by rules that change state to state — exactly where expert-grounded agents earn their keep. Working with licensed brokers, exchange specialists, and real estate counsel, we built a set of role-scoped agents for both ownership and leasing, narrowly focused on California to start. Each is a constrained reasoning system, not a general chatbot: it operates on retrieval-grounded context, enforces state-specific rules, and escalates to a licensed professional before any binding action.</p>
+    </div>
+
+    <h3 class="mono" style="margin:0 0 16px">Cohort One — Residential Brokerage · Live in California</h3>
+    <div class="grid grid-3" style="margin-bottom:40px">
+      <div class="card live">
+        <span class="badge" aria-hidden="true">V</span>
+        <h3>Vista <span class="pill">Buyer · Live</span></h3>
+        <p>Represents the buyer end-to-end: search-criteria intake, comparative market analysis, offer structuring, contingency tracking, and disclosure review (TDS, NHD, SPQ) with deadline orchestration through close of escrow.</p>
+        <ul>
+          <li>CMA &amp; valuation</li>
+          <li>Offer drafting</li>
+          <li>Contingency timelines</li>
+          <li>Disclosure review</li>
+        </ul>
+      </div>
+      <div class="card live">
+        <span class="badge" aria-hidden="true">C</span>
+        <h3>Crest <span class="pill">Seller · Live</span></h3>
+        <p>Listing-side agent covering pricing strategy, statutory disclosure preparation, marketing-copy generation, offer comparison matrices, and counter-offer modeling — all with audit-logged recommendations for the listing broker of record.</p>
+        <ul>
+          <li>Pricing strategy</li>
+          <li>Statutory disclosures</li>
+          <li>Offer comparison</li>
+          <li>Counter modeling</li>
+        </ul>
+      </div>
+      <div class="card live">
+        <span class="badge" aria-hidden="true">H</span>
+        <h3>Helix <span class="pill">1031 Exchange · Live</span></h3>
+        <p>Specialist agent for IRC §1031 like-kind exchanges: identifies replacement-property windows, tracks the 45-day identification and 180-day exchange clocks, models boot and basis, and coordinates documentation with the qualified intermediary.</p>
+        <ul>
+          <li>45 / 180-day clocks</li>
+          <li>Boot &amp; basis modeling</li>
+          <li>QI coordination</li>
+          <li>Like-kind screening</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="mono" style="margin:0 0 16px">Cohort Two — Non-Multifamily Leasing · In build</h3>
+    <div class="grid grid-2">
+      <div class="card soon">
+        <span class="badge" aria-hidden="true">K</span>
+        <h3>Keystone <span class="pill">Landlord · In Build</span></h3>
+        <p>For owners of single-family, commercial, and small non-multifamily assets: lease drafting against state civil code, tenant screening workflow, renewal and escalation scheduling, maintenance-request triage, and security-deposit accounting.</p>
+        <ul>
+          <li>Lease drafting</li>
+          <li>Screening workflow</li>
+          <li>Renewals &amp; escalations</li>
+          <li>Deposit accounting</li>
+        </ul>
+      </div>
+      <div class="card soon">
+        <span class="badge" aria-hidden="true">N</span>
+        <h3>Haven <span class="pill">Tenant · In Build</span></h3>
+        <p>Represents prospective and current tenants: lease-clause interpretation, comparables on asking rent, habitability and repair-rights guidance under applicable state law, and structured communication drafting with the landlord or property manager.</p>
+        <ul>
+          <li>Clause interpretation</li>
+          <li>Rent comparables</li>
+          <li>Habitability rights</li>
+          <li>Negotiation drafting</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture" aria-labelledby="arch-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Platform Architecture</p>
+      <h2 id="arch-h">A Governed Stack <span class="soft">From Intake to Action</span></h2>
+      <p>Malana agents run on <strong>Salesforce Agentforce</strong> for enterprise orchestration and policy enforcement, with <strong>AWS Bedrock AgentCore</strong> providing model routing, session isolation, and managed runtime. The experience is <strong>mobile-first</strong> and the stack is integrated <strong>end-to-end</strong> — from a grounded knowledge layer, through reasoning and governance, out to payment processing, financial-institution connectivity, background checks, and a vetted vendor network. A retrieval layer grounds every response in the current statute of the active jurisdiction and live transaction state — no ungrounded generation reaches the user.</p>
+    </div>
+
+    <div class="arch-diagram" tabindex="0" role="img" aria-label="Architecture diagram: a mobile-first interface and unified workspace sit on top of an agent reasoning and orchestration core powered by Salesforce Agentforce and AWS Bedrock AgentCore. The core draws on a grounded knowledge layer of statute, forms, and MLS data; is wrapped by a governance and guardrails layer with human-in-the-loop approval; and connects out to an integration layer covering payments, financial institutions, background checks, e-signature and escrow, and a vetted vendor network for build-out, maintenance, and repair.">
+      <svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+        <defs>
+          <linearGradient id="coreG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3f7dff"/><stop offset="1" stop-color="#2b62d8"/>
+          </linearGradient>
+          <linearGradient id="goldG" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#c9a23f"/><stop offset=".55" stop-color="#e7c873"/><stop offset="1" stop-color="#f4dd97"/>
+          </linearGradient>
+          <marker id="arrow" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto">
+            <path d="M0 0 L6 3 L0 6 Z" fill="#e7c873"/>
+          </marker>
+        </defs>
+        <style>
+          .box{fill:#0e1730;stroke:rgba(120,150,220,.28);stroke-width:1.2;rx:12}
+          .lbl{fill:#e8eefc;font-size:14px;font-weight:600}
+          .sub{fill:#aab6d6;font-size:11px}
+          .tag{fill:#828fb2;font-size:10.5px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}
+          .flow{stroke:#e7c873;stroke-width:1.6;fill:none;opacity:.75}
+          .secrow{fill:rgba(231,200,115,.05);stroke:rgba(231,200,115,.3);stroke-width:1;stroke-dasharray:4 4}
+        </style>
+
+        <!-- Governance wrapper -->
+        <rect x="14" y="14" width="892" height="532" rx="16" class="secrow"/>
+        <text x="32" y="36" class="tag" fill="#e7c873">GOVERNANCE · GUARDRAILS · HUMAN-IN-THE-LOOP · AUDIT LOG</text>
+
+        <!-- Interface / mobile-first -->
+        <rect x="300" y="56" width="320" height="62" rx="12" class="box"/>
+        <text x="460" y="83" text-anchor="middle" class="lbl">Mobile-First Interface &amp; Unified Workspace</text>
+        <text x="460" y="102" text-anchor="middle" class="sub">iOS · Android · Web · push, e-sign, tasks</text>
+
+        <!-- Reasoning core -->
+        <rect x="280" y="170" width="360" height="92" rx="14" fill="url(#coreG)" stroke="none"/>
+        <text x="460" y="200" text-anchor="middle" class="lbl" fill="#ffffff">Agent Reasoning &amp; Orchestration</text>
+        <text x="460" y="221" text-anchor="middle" class="sub" fill="#dfe8ff">Salesforce Agentforce · AWS Bedrock AgentCore</text>
+        <text x="460" y="240" text-anchor="middle" class="sub" fill="#dfe8ff">Multi-agent · model-agnostic · tool calling</text>
+
+        <!-- Agent chips under core -->
+        <g class="tag" fill="#aab6d6">
+          <rect x="300" y="276" width="60" height="22" rx="7" class="box"/><text x="330" y="291" text-anchor="middle" class="tag">Vista</text>
+          <rect x="368" y="276" width="60" height="22" rx="7" class="box"/><text x="398" y="291" text-anchor="middle" class="tag">Crest</text>
+          <rect x="436" y="276" width="58" height="22" rx="7" class="box"/><text x="465" y="291" text-anchor="middle" class="tag">Helix</text>
+          <rect x="502" y="276" width="56" height="22" rx="7" class="box"/><text x="530" y="291" text-anchor="middle" class="tag">Keystone</text>
+          <rect x="566" y="276" width="54" height="22" rx="7" class="box"/><text x="593" y="291" text-anchor="middle" class="tag">Haven</text>
+        </g>
+
+        <!-- Knowledge layer (left) -->
+        <rect x="40" y="176" width="200" height="80" rx="12" class="box"/>
+        <text x="140" y="203" text-anchor="middle" class="lbl">Grounded Knowledge</text>
+        <text x="140" y="222" text-anchor="middle" class="sub">RAG · vector store</text>
+        <text x="140" y="239" text-anchor="middle" class="sub">statute · forms · MLS</text>
+
+        <!-- Integration layer (bottom row) -->
+        <text x="460" y="346" text-anchor="middle" class="tag" fill="#e7c873">END-TO-END INTEGRATION LAYER</text>
+        <g>
+          <rect x="40" y="362" width="160" height="76" rx="12" class="box"/>
+          <text x="120" y="388" text-anchor="middle" class="lbl">Payments</text>
+          <text x="120" y="406" text-anchor="middle" class="sub">processing · ACH</text>
+          <text x="120" y="423" text-anchor="middle" class="sub">earnest · escrow funds</text>
+
+          <rect x="216" y="362" width="160" height="76" rx="12" class="box"/>
+          <text x="296" y="388" text-anchor="middle" class="lbl">FI Integration</text>
+          <text x="296" y="406" text-anchor="middle" class="sub">bank &amp; lender APIs</text>
+          <text x="296" y="423" text-anchor="middle" class="sub">verification of funds</text>
+
+          <rect x="392" y="362" width="160" height="76" rx="12" class="box"/>
+          <text x="472" y="388" text-anchor="middle" class="lbl">Background Checks</text>
+          <text x="472" y="406" text-anchor="middle" class="sub">credit · criminal</text>
+          <text x="472" y="423" text-anchor="middle" class="sub">eviction · income</text>
+
+          <rect x="568" y="362" width="150" height="76" rx="12" class="box"/>
+          <text x="643" y="388" text-anchor="middle" class="lbl">E-Sign &amp; Escrow</text>
+          <text x="643" y="406" text-anchor="middle" class="sub">signature · title</text>
+          <text x="643" y="423" text-anchor="middle" class="sub">closing docs</text>
+
+          <rect x="734" y="362" width="150" height="76" rx="12" fill="none" stroke="url(#goldG)" stroke-width="1.6"/>
+          <text x="809" y="388" text-anchor="middle" class="lbl">Vendor Network</text>
+          <text x="809" y="406" text-anchor="middle" class="sub">build-out · repair</text>
+          <text x="809" y="423" text-anchor="middle" class="sub">maintenance · inspect</text>
+        </g>
+
+        <!-- Data sources / external (bottom) -->
+        <text x="460" y="478" text-anchor="middle" class="tag" fill="#828fb2">EXTERNAL SYSTEMS &amp; PARTNERS · SECURE APIs · ENCRYPTED IN TRANSIT</text>
+        <rect x="40" y="492" width="844" height="40" rx="10" class="box"/>
+        <text x="460" y="517" text-anchor="middle" class="sub">Payment processors · banks &amp; lenders · screening bureaus · title &amp; escrow · MLS · vetted contractors</text>
+
+        <!-- Flow arrows -->
+        <path class="flow" d="M460 118 L460 168" marker-end="url(#arrow)"/>
+        <path class="flow" d="M240 216 L278 216" marker-end="url(#arrow)"/>
+        <path class="flow" d="M460 300 L460 358" marker-end="url(#arrow)" opacity=".4"/>
+        <path class="flow" d="M120 438 L120 490" marker-end="url(#arrow)"/>
+        <path class="flow" d="M296 438 L296 490" marker-end="url(#arrow)"/>
+        <path class="flow" d="M472 438 L472 490" marker-end="url(#arrow)"/>
+        <path class="flow" d="M643 438 L643 490" marker-end="url(#arrow)"/>
+        <path class="flow" d="M809 438 L809 490" marker-end="url(#arrow)"/>
+      </svg>
+    </div>
+
+    <div class="arch-layers">
+      <div class="layer">
+        <div class="lname">Ingestion &amp; Grounding<small>Knowledge Layer</small></div>
+        <div>
+          <p>Continuously indexes the active state's real estate code, regulatory guidance, standard transaction forms, MLS data, and per-deal documents into a governed vector store. The California corpus is live today; each new state is ingested and certified before launch. Retrieval-augmented generation ties every agent assertion to a citable source with freshness controls.</p>
+          <div class="chips"><span class="chip">RAG pipeline</span><span class="chip">Vector store</span><span class="chip">Document parsing</span><span class="chip">Freshness control</span><span class="chip">Source citation</span></div>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="lname">Reasoning &amp; Orchestration<small>Agent Layer</small></div>
+        <div>
+          <p>Role-scoped agents plan multi-step transaction workflows, invoke tools through a typed function-calling interface, and hand off between specialists. Multi-agent orchestration coordinates buyer, seller, and exchange agents across a single deal without leaking context between parties.</p>
+          <div class="chips"><span class="chip">Salesforce Agentforce</span><span class="chip">Multi-agent orchestration</span><span class="chip">Tool / function calling</span><span class="chip">Model-agnostic routing</span><span class="chip">AWS Bedrock AgentCore</span></div>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="lname">Guardrails &amp; Compliance<small>Governance Layer</small></div>
+        <div>
+          <p>Policy guardrails enforce fiduciary boundaries, fair-housing constraints, and unauthorized-practice-of-law limits. Every recommendation is audit-logged, and binding actions require human-in-the-loop sign-off by a licensed agent or broker of record.</p>
+          <div class="chips"><span class="chip">Human-in-the-loop</span><span class="chip">Fair-housing guardrails</span><span class="chip">Audit logging</span><span class="chip">PII handling</span><span class="chip">Role-based access</span></div>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="lname">Interface &amp; Observability<small>Experience Layer</small></div>
+        <div>
+          <p>A mobile-first workspace — native iOS and Android plus responsive web — surfaces agent activity, open tasks, and decision rationale across every active transaction. Push notifications and in-app approvals keep licensed humans in the loop on the go. Full observability — traces, evaluations, and reasoning logs — gives operators the visibility regulated workflows demand.</p>
+          <div class="chips"><span class="chip">Mobile-first (iOS / Android)</span><span class="chip">Responsive web</span><span class="chip">Push approvals</span><span class="chip">Trace &amp; eval</span><span class="chip">Decision rationale</span></div>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="lname">Integration &amp; Connectivity<small>Transaction Layer</small></div>
+        <div>
+          <p>End-to-end transaction infrastructure connects the agents to the systems a deal actually touches. Payment processing handles earnest money, application fees, and ACH disbursements; financial-institution APIs support verification of funds and lender hand-offs; background-check bureaus run credit, criminal, eviction, and income screening; and e-signature, title, and escrow integrations carry documents to close. A vetted vendor network gives owners and tenants on-demand access to contractors for build-out, maintenance, repair, and inspection. Every connection runs over secure, encrypted APIs with scoped credentials and full audit trails.</p>
+          <div class="chips"><span class="chip">Payment processing &amp; ACH</span><span class="chip">FI / lender APIs</span><span class="chip">Verification of funds</span><span class="chip">Background &amp; credit checks</span><span class="chip">E-signature &amp; escrow</span><span class="chip">Title integration</span><span class="chip">Vendor marketplace</span><span class="chip">Maintenance &amp; repair dispatch</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOUNDATION -->
+<section id="foundation" aria-labelledby="found-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Technical Foundation</p>
+      <h2 id="found-h">Built Without Compromise <span class="soft">on Governance or Scale</span></h2>
+      <p>A model-agnostic, defense-in-depth stack designed for a regulated industry. No single point of dependency, and no autonomous action without an accountable human in the loop.</p>
+    </div>
+    <div class="found">
+      <div class="card">
+        <span class="badge" aria-hidden="true">⌗</span>
+        <h3>Model-Agnostic</h3>
+        <p>Routes each task to the best-fit model across leading frontier providers through Bedrock AgentCore. No vendor lock-in; reasoning, extraction, and drafting each run on their optimal model.</p>
+      </div>
+      <div class="card">
+        <span class="badge" aria-hidden="true">§</span>
+        <h3>Jurisdiction-Locked</h3>
+        <p>Each agent is scoped to one state's statute and regulatory practice — California first. Out-of-scope queries are refused or escalated rather than answered, keeping the system inside its certified competence boundary.</p>
+      </div>
+      <div class="card">
+        <span class="badge" aria-hidden="true">⛨</span>
+        <h3>Security &amp; Privacy</h3>
+        <p>Session-isolated runtime, encryption in transit and at rest, role-based access control, and SOC 2-aligned operational practices. PII is minimized, scoped, and logged.</p>
+      </div>
+      <div class="card">
+        <span class="badge" aria-hidden="true">◎</span>
+        <h3>Human-in-the-Loop</h3>
+        <p>Agents recommend; licensed professionals decide. Binding steps — offers, signatures, filings — require explicit approval from the agent or broker of record.</p>
+      </div>
+      <div class="card">
+        <span class="badge" aria-hidden="true">≣</span>
+        <h3>Auditable by Design</h3>
+        <p>Every retrieval, tool call, and recommendation is traced and logged, producing a defensible record for compliance review and post-transaction reconstruction.</p>
+      </div>
+      <div class="card">
+        <span class="badge" aria-hidden="true">⟲</span>
+        <h3>Continuously Evaluated</h3>
+        <p>Automated evaluation suites test agents against statute changes and edge-case transactions before each release, with regression gates on accuracy and compliance.</p>
+      </div>
+      <div class="card">
+        <span class="badge" aria-hidden="true">▤</span>
+        <h3>Mobile-First</h3>
+        <p>Designed for the phone first: native iOS and Android plus responsive web, with push notifications and one-tap approvals so the broker of record can review and sign off from anywhere.</p>
+      </div>
+      <div class="card">
+        <span class="badge" aria-hidden="true">⇄</span>
+        <h3>End-to-End Integration</h3>
+        <p>Payment processing, financial-institution APIs, verification of funds, background and credit checks, e-signature, title, and escrow are wired in over secure APIs — the agent moves a deal from intake to close without leaving the workspace.</p>
+      </div>
+      <div class="card">
+        <span class="badge" aria-hidden="true">⌂</span>
+        <h3>Vetted Vendor Network</h3>
+        <p>On-demand access to screened contractors for build-out, maintenance, repair, and inspection. Owners and tenants dispatch, track, and pay vendors through the same governed pipeline.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACCESS / BETA LOGIN -->
+<section id="access" aria-labelledby="access-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Private Beta</p>
+      <h2 id="access-h">Access Is <span class="soft">By Invitation</span></h2>
+      <p>Malana.ai is in stealth and onboarding a limited cohort of brokerages and practitioners, starting in California. There is no public sign-up. Invited operators receive credentials and can configure their agents directly from the workspace.</p>
+    </div>
+
+    <div class="access-grid">
+      <div>
+        <h3 style="margin:0;font-size:1.25rem">From invitation to configured agents</h3>
+        <ol class="steps">
+          <li><strong>Receive your invitation</strong>Your firm is approved into the beta and issued a secure invite with first-time credentials.</li>
+          <li><strong>Log in to the workspace</strong>Authenticate below, complete identity verification, and accept the beta terms.</li>
+          <li><strong>Set up your agents</strong>Choose the agents for your role — Vista, Crest, or Helix — and connect your data sources.</li>
+          <li><strong>Configure guardrails</strong>Set your broker-of-record approvals, disclosure templates, and jurisdiction defaults.</li>
+          <li><strong>Go live with human-in-the-loop</strong>Run real transactions with every binding action routed to a licensed approver.</li>
+        </ol>
+      </div>
+
+      <div class="login-card" id="login">
+        <h3>Customer Beta Log In</h3>
+        <span class="mono">Invited operators only</span>
+        <form id="betaForm" novalidate aria-describedby="login-help">
+          <div class="field">
+            <label for="email">Work email</label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@brokerage.com" required aria-required="true" />
+          </div>
+          <div class="field">
+            <label for="invite">Invitation code</label>
+            <input id="invite" name="invite" type="text" autocomplete="one-time-code" placeholder="e.g. MAL-XXXX-XXXX" required aria-required="true" />
+          </div>
+          <button class="btn btn-primary" type="submit">Log in to workspace</button>
+          <div id="formStatus" class="status" role="status" aria-live="polite"></div>
+        </form>
+        <p class="helper" id="login-help">Don’t have a code? Access is granted by invitation only during stealth.</p>
+        <div class="invite-note">
+          <strong>Once invited,</strong> users can set up and configure their own agents — selecting agent classes, connecting data sources, and defining broker-of-record approval rules — directly from the workspace.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACCESSIBILITY -->
+<section id="accessibility" aria-labelledby="a11y-h">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Accessibility</p>
+      <h2 id="a11y-h">Built for <span class="soft">Everyone</span></h2>
+      <p>Malana.ai is committed to digital accessibility for people with disabilities. This site is designed and tested to conform to the Web Content Accessibility Guidelines (WCAG) 2.1 at Level AA — the standard widely referenced for the Americans with Disabilities Act (ADA) and Section 508.</p>
+    </div>
+
+    <span class="a11y-conform"><span class="dot" aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(231,200,115,.18);display:inline-block"></span>Target conformance: WCAG 2.1 Level AA</span>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h3 style="font-size:1.05rem;margin:0 0 14px">Measures we take</h3>
+        <ul class="a11y-list">
+          <li><strong>Semantic structure</strong> — landmark regions, one descriptive page heading, and a logical heading hierarchy for assistive technologies.</li>
+          <li><strong>Keyboard operability</strong> — every control is reachable and operable by keyboard, with a visible focus indicator and a skip-to-content link.</li>
+          <li><strong>Color contrast</strong> — text and meaningful elements meet or exceed WCAG AA ratios (4.5:1 normal text, 3:1 large text and graphics).</li>
+          <li><strong>Text alternatives</strong> — the architecture diagram and informative images carry descriptive alternatives; decorative graphics are hidden from assistive tech.</li>
+          <li><strong>Labeled forms</strong> — the beta login fields have associated labels, clear instructions, and announced error messages.</li>
+          <li><strong>Reduced motion</strong> — animation and smooth scrolling are disabled for visitors who prefer reduced motion.</li>
+          <li><strong>Responsive &amp; zoom-friendly</strong> — content reflows without loss of function down to small screens and supports 200% zoom.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.05rem;margin:0 0 14px">How we assess &amp; where to reach us</h3>
+        <ul class="a11y-list">
+          <li><strong>Automated testing</strong> with an industry-standard accessibility engine across desktop, tablet, and mobile widths.</li>
+          <li><strong>Manual review</strong> of keyboard navigation, focus order, focus visibility, and contrast — including text over gradients.</li>
+          <li><strong>Planned before launch</strong> — review with screen-reading software (VoiceOver, NVDA) and a third-party audit.</li>
+        </ul>
+        <p style="color:var(--ink-soft);font-size:.95rem;margin:18px 0 0"><strong style="color:var(--ink)">Known limitation:</strong> the architecture diagram is a complex graphic; it includes a text alternative and is keyboard-scrollable, and we continue refining it for screen-reader users.</p>
+        <p class="a11y-contact" style="color:var(--ink-soft);font-size:.95rem;margin-top:16px">Found a barrier or need information in another format? Email <a href="mailto:contact@malana.ai">contact@malana.ai</a> — we aim to respond within five business days. This statement describes our efforts and is not a legal determination of compliance.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-top">
+      <button type="button" class="brand" data-target="top" aria-label="Malana.ai home">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img">
+            <defs>
+              <linearGradient id="mFieldF" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#16224a"/><stop offset="1" stop-color="#0b1330"/>
+              </linearGradient>
+              <linearGradient id="mGoldF" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stop-color="#c9a23f"/><stop offset=".5" stop-color="#e7c873"/><stop offset="1" stop-color="#f4dd97"/>
+              </linearGradient>
+            </defs>
+            <rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="url(#mFieldF)" stroke="#e7c873" stroke-opacity=".5" stroke-width="1.2"/>
+            <path d="M11 35 V16 l13 11 13-11 V35 h-5 V25 l-8 7 -8-7 V35 Z" fill="url(#mGoldF)"/>
+            <path d="M24 13 L34 21 H14 Z" fill="url(#mGoldF)" opacity=".9"/>
+          </svg>
+        </span>
+        <span>MALANA<small>DOMAIN AGENTS</small></span>
+      </button>
+      <nav class="foot-links" aria-label="Footer">
+        <button type="button" class="navbtn" data-target="approach">Approach</button>
+        <button type="button" class="navbtn" data-target="agents">Real Estate</button>
+        <button type="button" class="navbtn" data-target="architecture">Architecture</button>
+        <button type="button" class="navbtn" data-target="foundation">Foundation</button>
+        <button type="button" class="navbtn" data-target="access">Beta Access</button>
+        <button type="button" class="navbtn" data-target="legal">Legal</button>
+        <button type="button" class="navbtn" data-target="accessibility">Accessibility</button>
+      </nav>
+    </div>
+    <div class="legal" id="legal">
+      <p>Malana.ai provides AI software tools for licensed real estate professionals. It is not a real estate broker, law firm, tax adviser, or qualified intermediary, and does not provide legal, tax, or brokerage advice. All agent outputs are informational and require review and approval by a licensed professional before any action is taken.</p>
+      <p>Real estate law, disclosure, and tax rules vary by state; agents are certified per jurisdiction, beginning with California. 1031 like-kind exchange functionality is informational only and does not substitute for a qualified intermediary or licensed tax counsel. Fair housing, disclosure, and licensing obligations remain the responsibility of the user and their broker of record.</p>
+      <p>© 2026 Malana.ai. All rights reserved. Operating in stealth — features and availability are subject to change.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mobile menu
+  var menuBtn = document.getElementById('menuBtn');
+  var nav = document.getElementById('primary-nav');
+  menuBtn.addEventListener('click', function () {
+    var open = nav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  // In-page smooth scroll for all data-target buttons (no URL hash, single page)
+  function scrollToTarget(id){
+    if(id === 'top'){
+      window.scrollTo({top:0,behavior:'smooth'});
+      return;
+    }
+    var el = document.getElementById(id);
+    if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); }
+  }
+  document.querySelectorAll('[data-target]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      scrollToTarget(btn.getAttribute('data-target'));
+      nav.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // Beta login (client-side stub — wire to real auth backend)
+  var form = document.getElementById('betaForm');
+  var status = document.getElementById('formStatus');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email');
+    var invite = document.getElementById('invite');
+    status.className = 'status';
+    if (!email.value.trim() || !invite.value.trim()) {
+      status.className = 'status err';
+      status.textContent = 'Please enter your work email and invitation code.';
+      (!email.value.trim() ? email : invite).focus();
+      return;
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())) {
+      status.className = 'status err';
+      status.textContent = 'Please enter a valid email address.';
+      email.focus();
+      return;
+    }
+    status.className = 'status ok';
+    status.textContent = 'Verifying your invitation… once verified you can set up your agents in the workspace.';
+  });
+</script>
+</body>
+</html>
